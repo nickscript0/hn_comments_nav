@@ -17,7 +17,8 @@ function fixture({ legacy = false, missingOP = false, missingNavs = false } = {}
         </span></div><div class="comment"><div class="commtext c00">Some useful text.</div>
         <div class="reply"><a href="reply?id=${id}">reply</a></div></div></td>
         </tr></table></td></tr>`;
-    return `<table><tr><td class="subtext"><span class="subline">${missingOP ? '' : user('alice')}</span></td></tr></table>
+    return `<table><tr><td class="title"><span class="titleline"><a href="http://www.getdropbox.com/u/2/screencast.html">My YC app: Dropbox - Throw away your USB drive</a><span class="sitebit comhead"> (<a href="from?site=getdropbox.com"><span class="sitestr">getdropbox.com</span></a>)</span></span></td></tr>
+        <tr><td class="subtext"><span class="subline">${missingOP ? '' : user('alice')}</span></td></tr></table>
         <table class="comment-tree">${row('101', 'alice', 0)}${row('102', 'bob', 1)}${row('103', 'alice', 0)}${row('104', null, 0)}</table>
         <textarea></textarea>`;
 }
@@ -42,8 +43,8 @@ function openPage(options = {}, friends = {}) {
         window,
         document: window.document,
         errors,
-        key(key) {
-            window.document.dispatchEvent(new window.KeyboardEvent('keypress', { key, bubbles: true }));
+        key(key, modifiers = {}) {
+            window.document.dispatchEvent(new window.KeyboardEvent('keypress', { key, bubbles: true, ...modifiers }));
         },
         nav(id) {
             window.document.querySelector(`[id="${id}"] .hn-keynav-nav-button`).click();
@@ -141,5 +142,35 @@ test('missing OP author and deleted comments do not break initialization or shor
     page.key('h');
     page.window.prompt = () => assert.fail('Deleted author must not prompt');
     page.key('f');
+    page.close();
+});
+
+// Intent: the copy shortcut was turned off on request, and every other key was to stay as it was.
+test('Ctrl+Shift+X neither copies nor alerts, and the navigation keys still work after it', async () => {
+    const page = openPage();
+    const { window } = page;
+    const copied = [];
+    const alerts = [];
+    Object.defineProperty(window.navigator, 'clipboard', { value: { writeText: async text => copied.push(text) } });
+    window.alert = message => alerts.push(message);
+    page.nav('102');
+    page.key('X', { ctrlKey: true, shiftKey: true });
+    // A copy finishes, and could alert, only after the key press has returned.
+    await new Promise(setImmediate);
+    assert.deepEqual({ copied, alerts }, { copied: [], alerts: [] });
+    assert.equal(window.lastScrolled, '102');
+    for (const [key, comment] of [
+        ['M', '101'],
+        ['j', '102'],
+        ['N', '103'],
+        ['K', '101'],
+        ['J', '103'],
+        ['n', '104'],
+        ['m', '103'],
+        ['k', '102'],
+    ]) {
+        page.key(key);
+        assert.equal(window.lastScrolled, comment, `${key} goes to comment ${comment}`);
+    }
     page.close();
 });
