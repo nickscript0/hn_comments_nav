@@ -2,9 +2,9 @@
  * Copies the current Hacker News post to the clipboard as one line of AsciiDoc links, ready to paste into a document:
  * `<link url>[<title> (<site>)] - <discussion url>[HN Post]`
  *
- * Disabled: Ctrl+Shift+X used to run this. This extension is now only for moving around comment pages, and the key is
- * left free for another extension to use. The code stays for possible future use. Nothing imports it, so the build
- * leaves it out; to turn it back on, call it from `handleOtherKeypress` in main.ts.
+ * Disabled: Ctrl+Shift+X used to run this. This extension is kept for page navigation, and the key is left free for
+ * another extension to use. The code stays for possible future use. Nothing imports it, so the build leaves it out;
+ * to turn it back on, call it from `handleOtherKeypress` in main.ts.
  */
 export async function copyPostLink() {
     const errorMsg = `Error: Unable to parse title. The page format likely changed.`;
