@@ -145,7 +145,7 @@ test('missing OP author and deleted comments do not break initialization or shor
     page.close();
 });
 
-// Intent: the copy shortcut was removed on request, and every other key was to stay as it was.
+// Intent: the copy shortcut was turned off on request, and every other key was to stay as it was.
 test('Ctrl+Shift+X neither copies nor alerts, and the navigation keys still work after it', async () => {
     const page = openPage();
     const { window } = page;
