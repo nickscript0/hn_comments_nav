@@ -20,27 +20,8 @@ function main() {
     addNavButtonsToComments(nav);
 }
 
-async function handleOtherKeypress(e: KeyboardEvent) {
-    if (e.key === 'X' && e.shiftKey === true && e.ctrlKey === true) {
-        const errorMsg = `Error: Unable to parse title. The page format likely changed.`;
-        const aElements = document.getElementsByClassName('titleline')[0].getElementsByTagName('a');
-        if (aElements.length !== 2) {
-            alert(errorMsg);
-            return;
-        }
-        const title = aElements[0].textContent;
-        const linkUrl = aElements[0].getAttribute('href');
-        const linkText = aElements[1].textContent;
-        if (!title || !linkUrl || title.trim() === '' || linkUrl.trim() === '') {
-            alert(errorMsg);
-            return;
-        }
-
-        const url = linkUrl.startsWith('http') ? linkUrl : `https://${linkUrl}`;
-        const adocLinkText = `${url}[${title} (${linkText})] - ${document.URL}[HN Post]`;
-        await navigator.clipboard.writeText(adocLinkText);
-        alert(`Copied title to clipboard as adoc link.`);
-    } else if (e.key === '?' && e.shiftKey === true) {
+function handleOtherKeypress(e: KeyboardEvent) {
+    if (e.key === '?' && e.shiftKey === true) {
         console.log(`Not Implemented (Help)`);
         // TODO: This currently doesn't work to call openPopup likely not allowed in manifest v3 or a bug I think
         // https://github.com/GoogleChrome/developer.chrome.com/issues/2602
